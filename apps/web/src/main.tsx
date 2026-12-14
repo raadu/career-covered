@@ -7,6 +7,12 @@ import App from './App';
 import './index.css';
 import { store } from 'store';
 import { getLocalStorageItem } from 'utils/localStorageUtils';
+import { wrappedHashRouteUrl } from 'features/wrapped/wrappedPath';
+
+const wrappedUrl = wrappedHashRouteUrl(window.location);
+if (wrappedUrl) {
+  window.history.replaceState(null, '', wrappedUrl);
+}
 
 const storedDark = getLocalStorageItem('darkMode');
 if (storedDark === 'true') {

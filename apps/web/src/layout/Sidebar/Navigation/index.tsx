@@ -12,6 +12,7 @@ import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import type { RootState } from 'store';
 import { useIsMobile } from 'hooks/useIsMobile';
+import WrappedNavItem from 'features/wrapped/nav/WrappedNavItem';
 import NavItem from './NavItem';
 
 interface MenuLink {
@@ -65,6 +66,9 @@ const SidebarNavigation = ({ isExpanded }: SidebarNavigationProps) => {
       aria-label="Main"
       className="flex-1 flex flex-row md:flex-col p-0.5 md:p-1 gap-0.5 w-full overflow-x-auto md:overflow-visible items-center md:items-stretch no-scrollbar"
     >
+      <div className="flex md:w-full">
+        <WrappedNavItem isExpanded={isExpanded} tooltipSide={tooltipSide} />
+      </div>
       {buildMenuItems(isAuthenticated).map((item) => (
         <div
           key={item.path}

@@ -1,0 +1,115 @@
+/* Alternative themes for the wrapped page, cards and dialogs. Each one
+   repaints the swatch roles declared in wrapped.css: --ink is the card
+   surface, --cream the text on it, lime/magenta/violet/tangerine the accents. */
+
+/* ---------- LinkedIn: white cards, LinkedIn blues, system font ---------- */
+.wrapped-root[data-theme='linkedin'],
+.wrapped-portal[data-theme='linkedin'] {
+  --page: #f4f2ee;
+  --ink: #ffffff;
+  --ink-rgb: 255 255 255;
+  --cream: #191919;
+  --cream-rgb: 25 25 25;
+  --lime: #0a66c2;
+  --lime-rgb: 10 102 194;
+  --magenta: #70b5f9;
+  --violet: #004182;
+  --tangerine: #e7a33e;
+  --muted: rgb(0 0 0 / 0.6);
+  --display:
+    -apple-system, system-ui, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', 'Fira Sans', Ubuntu, Oxygen, Cantarell, sans-serif;
+  --display-weight: 700;
+  --text: var(--display);
+  --meta-font: var(--display);
+}
+/* A bold system face runs much wider than condensed Anton. */
+.wrapped-root[data-theme='linkedin'] .story {
+  --hero: 300px;
+  --statnum: 128px;
+}
+.wrapped-root[data-theme='linkedin'] .slide {
+  --hero: 260px;
+  --statnum: 112px;
+}
+.wrapped-root[data-theme='linkedin'] .headline {
+  font-size: 112px;
+  letter-spacing: -0.03em;
+}
+.wrapped-root[data-theme='linkedin'] .story .promo-headline {
+  font-size: 128px;
+}
+.wrapped-root[data-theme='linkedin'] .slide .promo-headline {
+  font-size: 136px;
+}
+.wrapped-root[data-theme='linkedin'] .hero {
+  letter-spacing: -0.04em;
+}
+.wrapped-root[data-theme='linkedin'] .topbar,
+.wrapped-root[data-theme='linkedin'] .footer {
+  letter-spacing: 0.04em;
+}
+/* LinkedIn is flat: no offset shadows, quiet glows, no grain. */
+.wrapped-root[data-theme='linkedin'] .wrapped-title,
+.wrapped-root[data-theme='linkedin'] .hero,
+.wrapped-root[data-theme='linkedin'] .headline em,
+.wrapped-root[data-theme='linkedin'] .promo-headline em,
+.wrapped-portal[data-theme='linkedin'] .wrapped-dialog-title {
+  text-shadow: none;
+}
+.wrapped-root[data-theme='linkedin'] .glow {
+  opacity: 0.22;
+}
+.wrapped-root[data-theme='linkedin'] .card::after {
+  display: none;
+}
+.wrapped-root[data-theme='linkedin'] .card {
+  box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.08);
+}
+.wrapped-root[data-theme='linkedin'] .promo-headline em {
+  color: var(--ink);
+}
+.wrapped-root[data-theme='linkedin'] .promo .topbar > span:first-child {
+  color: var(--cream);
+}
+
+/* ---------- Riso print: fluorescent inks on warm paper ---------- */
+.wrapped-root[data-theme='riso'],
+.wrapped-portal[data-theme='riso'] {
+  --page: #e8e1d2;
+  --ink: #f6f0e3;
+  --ink-rgb: 246 240 227;
+  --cream: #1f1d1a;
+  --cream-rgb: 31 29 26;
+  --lime: #ff48b0;
+  --lime-rgb: 255 72 176;
+  --magenta: #0078bf;
+  --violet: #00a95c;
+  --tangerine: #ffb511;
+  --muted: rgb(31 29 26 / 0.66);
+  --meta-font: 'IBM Plex Mono', ui-monospace, monospace;
+}
+/* Overprinted inks darken where they overlap, like a real riso pass. */
+.wrapped-root[data-theme='riso'] .glow {
+  filter: blur(70px);
+  opacity: 0.7;
+  mix-blend-mode: multiply;
+}
+.wrapped-root[data-theme='riso'] .pill {
+  mix-blend-mode: multiply;
+}
+/* Halftone dots in place of film grain. */
+.wrapped-root[data-theme='riso'] .card::after {
+  opacity: 0.12;
+  mix-blend-mode: multiply;
+  background-image: radial-gradient(#1f1d1a 1.6px, transparent 2px);
+  background-size: 9px 9px;
+}
+.wrapped-root[data-theme='riso'] .promo .topbar > span:first-child {
+  color: var(--cream);
+}
+
+/* Paper-coloured text reads better than ink on the blue hint pill. */
+.wrapped-root[data-theme='riso'] .wrapped-hint.is-alt {
+  color: var(--ink);
+}
