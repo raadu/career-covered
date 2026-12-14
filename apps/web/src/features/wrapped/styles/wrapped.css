@@ -683,7 +683,6 @@
   white-space: nowrap;
 }
 
-
 /* ---------- card ---------- */
 .wrapped-root .card {
   --accent: var(--lime);
@@ -1609,6 +1608,14 @@
   background: #0a66c2;
   border-color: #0a66c2;
   color: #fff;
+}
+.wrapped-portal .composer-step {
+  display: grid;
+  gap: 12px;
+}
+.wrapped-portal .composer-step-title {
+  font-size: 18px;
+  font-weight: 700;
 }
 .wrapped-portal .export-note {
   font-size: 13px;
