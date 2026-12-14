@@ -8,61 +8,60 @@ import {
 } from 'react-icons/fa';
 import type { CardImage } from './exportFiles';
 import { saveImages, savePdf } from './saveFiles';
-import { openComposer } from './shareLinks';
+import type { ComposerTarget } from './shareLinks';
 
 export interface ShareAction {
   id: string;
   label: string;
   icon: IconType;
-  run: (images: CardImage[]) => void;
+  save: (images: CardImage[]) => void;
+  composer: ComposerTarget;
 }
 
-// Each saves the cards, then opens the network's composer in a new tab.
-// Both happen inside the click, so popup blockers let the tab through.
+export const COMPOSER_NAME: Record<ComposerTarget, string> = {
+  linkedin: 'LinkedIn',
+  facebook: 'Facebook',
+  whatsapp: 'WhatsApp',
+  instagram: 'Instagram',
+};
+
+// Each saves the cards; the network's composer opens from a second click.
+// Opening it in the same click would push this tab to the background, where
+// browsers block the downloads (and hide their "allow downloads?" prompt).
 export const SHARE_ACTIONS: ShareAction[] = [
   {
     id: 'linkedin-pdf',
     label: 'LinkedIn carousel (PDF)',
     icon: FaFilePdf,
-    run: (images) => {
-      savePdf(images);
-      openComposer('linkedin');
-    },
+    save: savePdf,
+    composer: 'linkedin',
   },
   {
     id: 'linkedin-images',
     label: 'LinkedIn images',
     icon: FaLinkedin,
-    run: (images) => {
-      saveImages(images);
-      openComposer('linkedin');
-    },
+    save: saveImages,
+    composer: 'linkedin',
   },
   {
     id: 'facebook',
     label: 'Facebook',
     icon: FaFacebook,
-    run: (images) => {
-      saveImages(images);
-      openComposer('facebook');
-    },
+    save: saveImages,
+    composer: 'facebook',
   },
   {
     id: 'whatsapp',
     label: 'WhatsApp',
     icon: FaWhatsapp,
-    run: (images) => {
-      saveImages(images);
-      openComposer('whatsapp');
-    },
+    save: saveImages,
+    composer: 'whatsapp',
   },
   {
     id: 'instagram',
     label: 'Instagram',
     icon: FaInstagram,
-    run: (images) => {
-      saveImages(images);
-      openComposer('instagram');
-    },
+    save: saveImages,
+    composer: 'instagram',
   },
 ];

@@ -13,33 +13,27 @@ const images = [
 
 describe('ShareTargets', () => {
   afterEach(() => {
-    vi.unstubAllGlobals();
     vi.restoreAllMocks();
+    saves.savePdf.mockClear();
+    saves.saveImages.mockClear();
   });
 
-  it('saves the PDF and opens LinkedIn for the carousel', async () => {
-    const open = vi.spyOn(window, 'open').mockReturnValue(null);
-    render(<ShareTargets images={images} />);
-
-    await userEvent.click(
-      screen.getByRole('button', { name: 'LinkedIn carousel (PDF)' }),
-    );
-
-    expect(saves.savePdf).toHaveBeenCalledWith(images);
-    expect(open).toHaveBeenCalledWith(
-      COMPOSER_URL.linkedin,
-      '_blank',
-      'noopener,noreferrer',
-    );
-  });
-
-  it('saves the images and opens WhatsApp', async () => {
+  it('saves the images without opening a tab, then opens the site on request', async () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null);
     render(<ShareTargets images={images} />);
 
     await userEvent.click(screen.getByRole('button', { name: 'WhatsApp' }));
 
     expect(saves.saveImages).toHaveBeenCalledWith(images);
+    expect(open).not.toHaveBeenCalled();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Your 1 cards are downloading.',
+    );
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Open WhatsApp' }),
+    );
+
     expect(open).toHaveBeenCalledWith(
       COMPOSER_URL.whatsapp,
       '_blank',
@@ -47,25 +41,31 @@ describe('ShareTargets', () => {
     );
   });
 
-  it('offers the share sheet with the image files where supported', async () => {
-    const share = vi.fn(async () => undefined);
-    vi.stubGlobal('navigator', { ...navigator, canShare: () => true, share });
+  it('saves the carousel PDF for LinkedIn', async () => {
+    vi.spyOn(window, 'open').mockReturnValue(null);
     render(<ShareTargets images={images} />);
 
     await userEvent.click(
-      screen.getByRole('button', { name: 'Share to an app' }),
+      screen.getByRole('button', { name: 'LinkedIn carousel (PDF)' }),
     );
 
-    expect(share).toHaveBeenCalledWith(
-      expect.objectContaining({ files: [expect.any(File)] }),
-    );
+    expect(saves.savePdf).toHaveBeenCalledWith(images);
+    expect(saves.saveImages).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole('button', { name: 'Open LinkedIn' }),
+    ).toBeInTheDocument();
   });
 
-  it('hides the share sheet where files cannot be shared', () => {
+  it('goes back to every option', async () => {
     render(<ShareTargets images={images} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Facebook' }));
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Other options' }),
+    );
 
     expect(
-      screen.queryByRole('button', { name: 'Share to an app' }),
-    ).not.toBeInTheDocument();
+      screen.getByRole('button', { name: 'Instagram' }),
+    ).toBeInTheDocument();
   });
 });
