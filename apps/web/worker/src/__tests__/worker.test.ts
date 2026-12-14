@@ -45,6 +45,20 @@ describe('worker fetch handler', () => {
     );
   });
 
+  it('301-redirects /wrapped to its hash route without touching assets', async () => {
+    const { env, assetsFetch } = makeEnv();
+    const res = await worker.fetch(
+      new Request('https://careercovered.com/wrapped'),
+      env,
+    );
+
+    expect(res.status).toBe(301);
+    expect(res.headers.get('Location')).toBe(
+      'https://careercovered.com/#/wrapped',
+    );
+    expect(assetsFetch).not.toHaveBeenCalled();
+  });
+
   it('serves the apex from static assets without redirecting', async () => {
     const { env, assetsFetch } = makeEnv();
     const res = await worker.fetch(

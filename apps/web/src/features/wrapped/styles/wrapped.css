@@ -1,0 +1,1746 @@
+/* Jobs Wrapped - card design system, ported from the "Jobs Wrapped 2026" HTML
+   cards. Two canvases: .story (1080x1920, 9:16) and .slide (1920x1080, 16:9).
+   Every selector is scoped to .wrapped-root (the page) or .wrapped-portal
+   (dialogs portaled to <body>) so nothing leaks into the app. */
+
+@font-face {
+  font-family: 'Anton';
+  src: url('../assets/fonts/anton-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('../assets/fonts/space-grotesk-latin-400-normal.woff2')
+    format('woff2');
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('../assets/fonts/space-grotesk-latin-500-normal.woff2')
+    format('woff2');
+  font-weight: 500;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('../assets/fonts/space-grotesk-latin-700-normal.woff2')
+    format('woff2');
+  font-weight: 700;
+  font-display: block;
+}
+
+.wrapped-root,
+.wrapped-portal {
+  /* Classic theme. The swatch names (lime, magenta...) are roles the cards
+     ask for; the other themes in themes.css repaint them. */
+  --page: #1a1a1f;
+  --ink: #0c0b10;
+  --ink-rgb: 12 11 16;
+  --cream: #f5efe4;
+  --cream-rgb: 245 239 228;
+  --lime: #c8f43a;
+  --lime-rgb: 200 244 58;
+  --magenta: #ff3d8b;
+  --violet: #7a5cff;
+  --tangerine: #ff8a1f;
+  --muted: rgb(var(--cream-rgb) / 0.62);
+  --display: 'Anton', 'Impact', sans-serif;
+  --display-weight: 400;
+  --text: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --meta-font: var(--text);
+  line-height: normal;
+}
+
+/* Undo the Tailwind preflight defaults the original cards were not built on. */
+.wrapped-root img {
+  display: inline;
+  max-width: none;
+  vertical-align: baseline;
+}
+
+/* ---------- page ---------- */
+.wrapped-root {
+  min-height: 100vh;
+  padding: 40px;
+  /* Room for the theme picker pinned to the left edge. */
+  padding-left: 100px;
+  background: var(--page);
+  color: var(--cream);
+  font-family: var(--text);
+}
+.wrapped-root .wrapped-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  max-width: 1600px;
+  margin: 0 auto 40px;
+}
+.wrapped-root .wrapped-title {
+  font-family: var(--display);
+  font-weight: var(--display-weight);
+  font-size: 72px;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  color: var(--lime);
+  text-shadow: 0.035em 0.035em 0 var(--magenta);
+}
+.wrapped-root .wrapped-subtitle {
+  margin-top: 14px;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.wrapped-root .wrapped-hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+.wrapped-root .wrapped-hint {
+  display: inline-block;
+  font-family: var(--display);
+  font-weight: var(--display-weight);
+  font-size: 18px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  background: var(--lime);
+  color: var(--ink);
+  padding: 0.15em 0.6em;
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--magenta);
+}
+.wrapped-root .wrapped-hint.is-alt {
+  background: var(--magenta);
+  color: var(--cream);
+  box-shadow: 3px 3px 0 var(--violet);
+}
+.wrapped-root .wrapped-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+/* ---------- shared buttons ---------- */
+:is(.wrapped-root, .wrapped-portal) .wrapped-btn {
+  font-family: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 12px 22px;
+  border-radius: 999px;
+  border: 3px solid var(--cream);
+  color: var(--cream);
+  cursor: pointer;
+  transition:
+    transform 0.1s,
+    box-shadow 0.1s,
+    background 0.15s;
+}
+:is(.wrapped-root, .wrapped-portal) .wrapped-btn:hover {
+  background: rgb(var(--cream-rgb) / 0.1);
+}
+:is(.wrapped-root, .wrapped-portal) .wrapped-btn.is-primary {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: var(--ink);
+  box-shadow: 4px 4px 0 var(--magenta);
+}
+:is(.wrapped-root, .wrapped-portal) .wrapped-btn.is-primary:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--magenta);
+}
+:is(.wrapped-root, .wrapped-portal) .wrapped-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+:is(.wrapped-root, .wrapped-portal) :is(button, [role='button']):focus-visible {
+  outline: 3px solid var(--lime);
+  outline-offset: 3px;
+}
+:is(.wrapped-root, .wrapped-portal) .format-toggle {
+  display: inline-flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgb(var(--cream-rgb) / 0.08);
+}
+:is(.wrapped-root, .wrapped-portal) .format-toggle button {
+  font-family: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 10px 20px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+:is(.wrapped-root, .wrapped-portal) .format-toggle button:hover {
+  color: var(--cream);
+}
+:is(.wrapped-root, .wrapped-portal) .format-toggle button[aria-pressed='true'] {
+  background: var(--cream);
+  color: var(--ink);
+}
+.wrapped-root .wrapped-gallery {
+  display: grid;
+  gap: 40px;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+.wrapped-root .wrapped-gallery.is-story {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+/* Slides sit two to a row, one on narrow screens. */
+.wrapped-root .wrapped-gallery.is-slide {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 900px) {
+  .wrapped-root .wrapped-gallery.is-slide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.wrapped-root .scaled-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.wrapped-root .scaled-card-inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+}
+
+/* ---------- sortable cards ---------- */
+.wrapped-root .sortable-card {
+  position: relative;
+  transition: translate 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.wrapped-root .sortable-card.is-dragging {
+  z-index: 10;
+}
+.wrapped-root .sortable-card.is-dragging .scaled-card {
+  box-shadow:
+    0 0 0 4px var(--lime),
+    12px 12px 0 4px var(--magenta);
+}
+.wrapped-root .drag-handle {
+  position: relative;
+  isolation: isolate;
+  cursor: grab;
+  touch-action: none;
+  border-radius: 12px;
+}
+.wrapped-root .is-dragging .drag-handle {
+  cursor: grabbing;
+}
+
+/* hover: lift, a theme-colour border running round the edge, one glass shine */
+@property --wrapped-border-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+.wrapped-root .drag-handle::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  z-index: -1;
+  border-radius: 15px;
+  background: conic-gradient(
+    from var(--wrapped-border-angle),
+    var(--lime),
+    var(--magenta),
+    var(--violet),
+    var(--tangerine),
+    var(--lime)
+  );
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.wrapped-root .scaled-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    45deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.14) 40%,
+    rgba(255, 255, 255, 0.6) 48%,
+    rgba(255, 255, 255, 0.14) 54%,
+    transparent 57%,
+    rgba(255, 255, 255, 0.3) 60%,
+    transparent 63%
+  );
+  transform: translate(-100%, 100%);
+}
+@media (hover: hover) {
+  .wrapped-root .sortable-card:not(.is-dragging):hover {
+    translate: 0 -8px;
+  }
+  .wrapped-root .sortable-card:not(.is-dragging):hover .drag-handle::before {
+    opacity: 0.9;
+    animation: wrapped-border-spin 2.5s linear infinite;
+  }
+  .wrapped-root .sortable-card:not(.is-dragging):hover .scaled-card::after {
+    animation: wrapped-shine 0.9s ease-in-out forwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wrapped-root .sortable-card,
+  .wrapped-root .sortable-card:hover .drag-handle::before,
+  .wrapped-root .sortable-card:hover .scaled-card::after {
+    transition: none;
+    animation: none;
+  }
+}
+@keyframes wrapped-border-spin {
+  to {
+    --wrapped-border-angle: 360deg;
+  }
+}
+@keyframes wrapped-shine {
+  from {
+    transform: translate(-100%, 100%);
+  }
+  to {
+    transform: translate(100%, -100%);
+  }
+}
+
+/* removed cards stay in place, in black and white */
+.wrapped-root .scaled-card,
+.wrapped-root .drag-handle::before {
+  transition:
+    filter 0.3s,
+    opacity 0.25s;
+}
+.wrapped-root .is-disabled .scaled-card,
+.wrapped-root .is-disabled .drag-handle::before {
+  filter: grayscale(1);
+}
+
+.wrapped-root .card-toggle {
+  position: absolute;
+  right: -12px;
+  bottom: -12px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 var(--magenta);
+  cursor: pointer;
+  transition:
+    transform 0.1s,
+    background 0.15s;
+}
+.wrapped-root .card-toggle:hover {
+  background: var(--magenta);
+  color: var(--cream);
+  transform: rotate(90deg);
+}
+.wrapped-root .card-toggle.is-restore {
+  background: var(--lime);
+  box-shadow: 3px 3px 0 var(--violet);
+}
+.wrapped-root .card-toggle.is-restore:hover {
+  background: var(--lime);
+  color: var(--ink);
+  transform: scale(1.12);
+}
+/* the play triangle's visual centre sits left of its box */
+.wrapped-root .card-toggle.is-restore svg {
+  margin-left: 3px;
+}
+
+/* ---------- spotlight: one card, centred over a blurred page ---------- */
+.wrapped-root .spotlight-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(var(--ink-rgb) / 0.55);
+  backdrop-filter: blur(28px) saturate(1.2);
+  animation: wrapped-fade-in 0.2s ease-out;
+}
+.wrapped-root .spotlight {
+  /* room above and below the card for the toolbar and breathing space */
+  --spotlight-height: calc(100dvh - 140px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  outline: none;
+  transition: width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: wrapped-zoom-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.wrapped-root .spotlight.is-story {
+  width: min(calc(var(--spotlight-height) * 9 / 16), calc(100vw - 48px));
+}
+.wrapped-root .spotlight.is-slide {
+  width: min(
+    calc(var(--spotlight-height) * 16 / 9),
+    calc(100vw - 48px),
+    1600px
+  );
+}
+.wrapped-root .spotlight-toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+.wrapped-root .spotlight .scaled-card {
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 3px rgb(var(--cream-rgb) / 0.12),
+    0 30px 80px rgba(0, 0, 0, 0.6);
+}
+.wrapped-root .spotlight.is-disabled .scaled-card {
+  filter: grayscale(1);
+}
+/* Blinking caret at the start of each editable field. Zero-width, so it never
+   moves text or changes a fitted headline; sized in card pixels, so it scales
+   with the card. */
+.wrapped-root .text-caret {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 0.9em;
+  vertical-align: -0.1em;
+}
+.wrapped-root .text-caret::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -8px;
+  width: 5px;
+  border-radius: 3px;
+  background: currentColor;
+  animation: wrapped-caret-blink 1.06s steps(1) infinite;
+}
+/* The month headline is a button that opens the month picker. */
+.wrapped-root .month-pick {
+  all: unset;
+  cursor: pointer;
+  white-space: pre;
+}
+.wrapped-root .month-pick:focus-visible {
+  outline: 6px solid var(--cream);
+  outline-offset: 8px;
+}
+/* The field being typed in shows the browser's own cursor instead. */
+.wrapped-root .editable-text:focus-within .text-caret {
+  visibility: hidden;
+}
+/* Raised so the headline's huge, mostly empty text box (it overflows upward
+   past the kicker) never takes clicks meant for the fields around it. */
+.wrapped-root .editable-field {
+  position: relative;
+  z-index: 1;
+  outline: none;
+  cursor: text;
+  caret-color: currentColor;
+  border-radius: 0.08em;
+  transition: background-color 0.15s ease;
+}
+.wrapped-root .editable-field:hover,
+.wrapped-root .editable-field:focus {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+/* An emptied field keeps a small target so it can be clicked and refilled. */
+.wrapped-root .editable-field:empty {
+  display: inline-block;
+  min-width: 0.6em;
+  min-height: 1em;
+  vertical-align: -0.1em;
+}
+/* No highlight on the headline: its text box is far taller than the glyphs,
+   so the tint would show as a large empty block. */
+.wrapped-root .hero .editable-field {
+  z-index: 0;
+  background-color: transparent;
+}
+/* Headlines keep the line breaks typed into them. */
+.wrapped-root .hero .editable-text {
+  white-space: pre-wrap;
+}
+.wrapped-root .hero.fit .editable-text {
+  white-space: pre;
+}
+@keyframes wrapped-caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes wrapped-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wrapped-zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wrapped-root .spotlight-backdrop,
+  .wrapped-root .spotlight,
+  .wrapped-root .text-caret::after,
+  .wrapped-root .editable-field {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ---------- dialog ---------- */
+.wrapped-portal .wrapped-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(var(--ink-rgb) / 0.7);
+  backdrop-filter: blur(8px);
+}
+.wrapped-portal .wrapped-dialog {
+  position: relative;
+  overflow: hidden auto;
+  isolation: isolate;
+  width: min(100%, 520px);
+  max-height: 85vh;
+  padding: 36px 32px 32px;
+  border-radius: 28px;
+  background: var(--ink);
+  color: var(--cream);
+  font-family: var(--text);
+  line-height: normal;
+  box-shadow:
+    0 0 0 3px rgb(var(--cream-rgb) / 0.18),
+    12px 12px 0 var(--magenta);
+}
+.wrapped-portal .wrapped-dialog::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 320px;
+  height: 320px;
+  right: -140px;
+  top: -160px;
+  border-radius: 50%;
+  background: var(--violet);
+  filter: blur(80px);
+  opacity: 0.7;
+}
+.wrapped-portal .wrapped-dialog-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.wrapped-portal .wrapped-dialog-kicker::before {
+  content: '';
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: var(--magenta);
+}
+.wrapped-portal .wrapped-dialog-title {
+  margin-top: 14px;
+  font-family: var(--display);
+  font-weight: var(--display-weight);
+  font-size: 48px;
+  line-height: 0.95;
+  color: var(--lime);
+  text-shadow: 0.04em 0.04em 0 var(--magenta);
+}
+.wrapped-portal .wrapped-dialog-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+}
+.wrapped-portal .wrapped-dialog-label {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.wrapped-portal .wrapped-input {
+  width: 100%;
+  padding: 16px 22px;
+  border-radius: 999px;
+  border: 3px solid rgb(var(--cream-rgb) / 0.35);
+  background: rgb(var(--cream-rgb) / 0.06);
+  color: var(--cream);
+  font-family: var(--text);
+  font-size: 22px;
+  font-weight: 700;
+  caret-color: var(--lime);
+  transition: border-color 0.15s;
+}
+.wrapped-portal .wrapped-input::placeholder {
+  color: rgb(var(--cream-rgb) / 0.35);
+}
+.wrapped-portal .wrapped-input:focus {
+  outline: none;
+  border-color: var(--lime);
+}
+.wrapped-portal .wrapped-field {
+  display: grid;
+  gap: 10px;
+}
+.wrapped-portal .wrapped-field + .wrapped-field {
+  margin-top: 10px;
+}
+.wrapped-portal .wrapped-field-hint {
+  padding-left: 22px;
+  font-size: 14px;
+  color: var(--muted);
+}
+/* Scrolling month wheel: snaps one month into the middle, fading the ends. */
+.wrapped-portal .month-wheel {
+  display: grid;
+  gap: 4px;
+  max-height: 280px;
+  margin-top: 24px;
+  padding: 110px 0;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+}
+.wrapped-portal .month-wheel::-webkit-scrollbar {
+  display: none;
+}
+.wrapped-portal .month-option {
+  scroll-snap-align: center;
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--display);
+  font-weight: var(--display-weight);
+  font-size: 34px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+.wrapped-portal .month-option:hover,
+.wrapped-portal .month-option:focus-visible {
+  outline: none;
+  color: var(--cream);
+  background: rgb(var(--cream-rgb) / 0.08);
+}
+.wrapped-portal .month-option.is-selected {
+  color: var(--ink);
+  background: var(--lime);
+}
+.wrapped-portal .wrapped-dialog-form .wrapped-dialog-actions {
+  margin-top: 10px;
+}
+:is(.wrapped-root, .wrapped-portal) .wrapped-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+.wrapped-portal .wrapped-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 30px;
+}
+.wrapped-portal .wrapped-dialog-actions .wrapped-btn {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+
+
+/* ---------- card ---------- */
+.wrapped-root .card {
+  --accent: var(--lime);
+  --shade: var(--magenta);
+  position: relative;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--cream);
+  font-family: var(--text);
+  isolation: isolate;
+}
+.wrapped-root .card.story {
+  width: 1080px;
+  height: 1920px;
+}
+.wrapped-root .card.slide {
+  width: 1920px;
+  height: 1080px;
+}
+
+/* ---------- background art ---------- */
+.wrapped-root .art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.wrapped-root .glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(120px);
+  opacity: 0.85;
+}
+.wrapped-root .pill {
+  position: absolute;
+  border-radius: 999px;
+}
+.wrapped-root .ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 3px solid rgb(var(--cream-rgb) / 0.18);
+}
+/* film grain */
+.wrapped-root .card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ---------- frame: top bar + footer ---------- */
+.wrapped-root .topbar,
+.wrapped-root .footer {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  z-index: 6;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.wrapped-root .topbar {
+  top: var(--pad);
+  font-family: var(--meta-font);
+  font-size: var(--meta);
+}
+.wrapped-root .topbar .year {
+  font-family: var(--display);
+  font-weight: var(--display-weight);
+  letter-spacing: 0.02em;
+  background: var(--cream);
+  color: var(--ink);
+  padding: 0.1em 0.45em;
+  border-radius: 999px;
+}
+.wrapped-root .footer {
+  bottom: var(--pad);
+  font-family: var(--meta-font);
+  font-size: var(--meta);
+  color: var(--muted);
+}
+.wrapped-root .footer .index {
+  color: var(--cream);
+}
+.wrapped-root .topbar > span:first-child,
+.wrapped-root .footer > span {
+  position: relative;
+  z-index: 6;
+  background: rgb(var(--ink-rgb) / 0.72);
+  padding: 0.35em 0.8em;
+  border-radius: 999px;
+  margin-left: -0.8em;
+}
+.wrapped-root .footer > span:last-child {
+  margin-left: 0;
+  margin-right: -0.8em;
+}
+/* With the name hidden, the card number stays on the right on its own. */
+.wrapped-root .footer > .index:only-child {
+  margin-left: auto;
+  margin-right: -0.8em;
+}
+
+/* ---------- content ---------- */
+.wrapped-root .kicker {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.5em;
+  font-size: var(--kicker);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+.wrapped-root .kicker::before {
+  content: '';
+  flex: none;
+  width: 0.55em;
+  height: 0.55em;
+  margin-top: 0.22em;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.wrapped-root .hero {
+  font-family: var(--display);
+  font-weight: var(--display-weight);
+  line-height: 0.82;
+  letter-spacing: -0.01em;
+  font-size: var(--hero);
+  color: var(--accent);
+  text-shadow: 0.035em 0.035em 0 var(--shade);
+}
+.wrapped-root .hero.multiline {
+  line-height: 0.95;
+}
+.wrapped-root .fit {
+  display: block;
+  white-space: nowrap;
+  width: max-content;
+}
+.wrapped-root .hero-label {
+  font-size: var(--label);
+  font-weight: 500;
+  color: var(--muted);
+  margin-top: 0.9em;
+}
+.wrapped-root .note {
+  margin-top: 120px;
+  font-size: var(--label);
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.25;
+}
+.wrapped-root .note b {
+  color: var(--cream);
+  font-weight: 700;
+}
+
+.wrapped-root .stats {
+  display: grid;
+  gap: var(--gap);
+}
+.wrapped-root .stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6em;
+  border-top: 3px solid rgb(var(--cream-rgb) / 0.22);
+  padding-top: 0.35em;
+}
+.wrapped-root .stat .name {
+  font-size: var(--label);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+}
+.wrapped-root .stat .name i {
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  display: inline-block;
+}
+.wrapped-root .stat .num {
+  font-family: var(--display);
+  font-weight: var(--display-weight);
+  font-size: var(--statnum);
+  line-height: 0.9;
+}
+
+/* ranked, name-only list rows */
+.wrapped-root .stats.list .stat {
+  padding: 0.45em 0 0.2em;
+}
+.wrapped-root .stats.list .stat .name {
+  font-size: calc(var(--listlabel) * 1.25);
+}
+.wrapped-root .rank {
+  font-family: var(--display);
+  font-weight: var(--display-weight);
+  color: var(--muted);
+  margin-right: 0.35em;
+}
+
+/* month bar chart */
+.wrapped-root .bars {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--bargap);
+  height: var(--barh);
+}
+.wrapped-root .bars .b {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  height: 100%;
+}
+.wrapped-root .bars .b span {
+  width: 100%;
+  border-radius: 12px 12px 4px 4px;
+  background: rgb(var(--cream-rgb) / 0.22);
+}
+.wrapped-root .bars .b.on span {
+  background: var(--accent);
+  box-shadow: 6px 6px 0 var(--shade);
+}
+.wrapped-root .bars .b em {
+  font-style: normal;
+  font-weight: 700;
+  font-size: var(--barlabel);
+  color: var(--muted);
+}
+.wrapped-root .bars .b.on em {
+  color: var(--cream);
+}
+
+/* ---------- story layout (9:16) ---------- */
+.wrapped-root .card.story {
+  --pad: 84px;
+  --meta: 30px;
+  --kicker: 92px;
+  --hero: 470px;
+  --label: 46px;
+  --statnum: 170px;
+  --gap: 44px;
+  --listlabel: 44px;
+  --bargap: 14px;
+  --barh: 360px;
+  --barlabel: 26px;
+}
+.wrapped-root .story .content {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  top: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+.wrapped-root .story .hero {
+  margin-top: 30px;
+}
+.wrapped-root .story .stats {
+  margin-top: 70px;
+}
+
+/* ---------- slide layout (16:9) ---------- */
+.wrapped-root .card.slide {
+  --pad: 80px;
+  --meta: 26px;
+  --kicker: 84px;
+  --hero: 400px;
+  --label: 40px;
+  --statnum: 150px;
+  --gap: 36px;
+  --listlabel: 38px;
+  --bargap: 12px;
+  --barh: 330px;
+  --barlabel: 22px;
+}
+.wrapped-root .slide .content {
+  position: absolute;
+  left: var(--pad);
+  top: 190px;
+  width: 980px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+.wrapped-root .slide .content.has-list {
+  width: 900px;
+}
+.wrapped-root .slide .hero-label {
+  margin-top: 1.3em;
+}
+.wrapped-root .slide .stats {
+  position: absolute;
+  right: var(--pad);
+  bottom: 170px;
+  width: 640px;
+}
+.wrapped-root .slide .stats.list {
+  top: 380px;
+  bottom: auto;
+  width: 700px;
+}
+.wrapped-root .slide .stats.chart {
+  width: 760px;
+}
+
+/* ---------- contact card ---------- */
+.wrapped-root .contact .kicker {
+  color: var(--cream);
+}
+.wrapped-root .photo-wrap {
+  position: relative;
+}
+.wrapped-root .photo {
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  border: 10px solid var(--ink);
+  box-shadow:
+    0 0 0 10px var(--lime),
+    24px 24px 0 10px var(--magenta);
+}
+/* On the open card the photo is a button that opens the file picker. */
+.wrapped-root .photo-button {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.wrapped-root .photo-button .photo {
+  display: block;
+}
+.wrapped-root .photo-hint {
+  position: absolute;
+  inset: 10px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(var(--ink-rgb) / 0.6);
+  color: var(--cream);
+  font-family: var(--display);
+  font-weight: var(--display-weight);
+  font-size: 44px;
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.wrapped-root .photo-button:hover .photo-hint,
+.wrapped-root .photo-button:focus-visible .photo-hint {
+  opacity: 1;
+}
+.wrapped-root .photo-button:focus-visible {
+  outline: 6px solid var(--cream);
+  outline-offset: 24px;
+}
+/* Same look as the card's remove button, sized in card pixels. */
+.wrapped-root .photo-remove {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  border: 6px solid var(--ink);
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 32px;
+  box-shadow: 6px 6px 0 var(--magenta);
+  cursor: pointer;
+  transition:
+    transform 0.1s,
+    background 0.15s;
+}
+.wrapped-root .photo-remove:hover,
+.wrapped-root .photo-remove:focus-visible {
+  outline: none;
+  background: var(--magenta);
+  color: var(--cream);
+  transform: rotate(90deg);
+}
+.wrapped-root .sticker {
+  position: absolute;
+  font-family: var(--display);
+  font-weight: var(--display-weight);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  background: var(--lime);
+  color: var(--ink);
+  padding: 0.2em 0.6em;
+  border-radius: 999px;
+  transform: rotate(-10deg);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.wrapped-root .headline {
+  font-family: var(--display);
+  font-weight: var(--display-weight);
+  font-size: 150px;
+  line-height: 0.92;
+  letter-spacing: -0.005em;
+}
+.wrapped-root .headline em {
+  font-style: normal;
+  color: var(--lime);
+  text-shadow: 0.04em 0.04em 0 var(--magenta);
+}
+.wrapped-root .contact .role {
+  font-size: 52px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--cream);
+}
+.wrapped-root .contact .tagline {
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.2;
+}
+/* One column the width of its container: without the minmax, an unbreakable
+   link widens its box past the card edge instead of wrapping. */
+.wrapped-root .links {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+}
+.wrapped-root .link {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  background: var(--cream);
+  color: var(--ink);
+  border-radius: 28px;
+  padding: 18px 26px 18px 18px;
+}
+.wrapped-root .link .qr {
+  background: #fff;
+  border-radius: 14px;
+  padding: 6px;
+  flex: none;
+}
+.wrapped-root .link small {
+  display: block;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.wrapped-root .link > div {
+  min-width: 0;
+}
+.wrapped-root .link b {
+  display: block;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.wrapped-root .link.alt {
+  background: var(--lime);
+}
+/* QR codes stay dark on white in every theme, or phones can't scan them. */
+.wrapped-root .qr {
+  display: block;
+  fill: #0c0b10;
+}
+/* On the open card each link box is a button that opens the links popup. */
+.wrapped-root button.link {
+  width: 100%;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.wrapped-root .link.is-empty {
+  justify-content: center;
+  min-height: 120px;
+  background: transparent;
+  color: var(--cream);
+  border: 4px dashed rgb(var(--cream-rgb) / 0.4);
+  opacity: 0.7;
+}
+.wrapped-root .link.is-empty small {
+  opacity: 1;
+}
+
+.wrapped-root .story.contact {
+  --photo: 380px;
+  --kicker: 72px;
+}
+.wrapped-root .story.contact .content {
+  top: 200px;
+  gap: 34px;
+}
+.wrapped-root .story .photo {
+  width: var(--photo);
+  height: var(--photo);
+}
+.wrapped-root .story .sticker {
+  font-size: 46px;
+  left: 310px;
+  top: 40px;
+}
+.wrapped-root .story .tagline {
+  font-size: 40px;
+  margin-top: -14px;
+}
+.wrapped-root .story .link {
+  padding: 14px 24px 14px 14px;
+}
+.wrapped-root .story .link .qr {
+  width: 128px;
+  height: 128px;
+}
+.wrapped-root .story .link small {
+  font-size: 22px;
+}
+.wrapped-root .story .link b {
+  font-size: 40px;
+}
+
+.wrapped-root .slide.contact {
+  --kicker: 72px;
+}
+.wrapped-root .slide.contact .content {
+  top: 170px;
+  width: 1000px;
+  gap: 26px;
+}
+.wrapped-root .slide .photo {
+  width: 330px;
+  height: 330px;
+}
+.wrapped-root .slide .contact-side {
+  position: absolute;
+  right: var(--pad);
+  top: 170px;
+  width: 700px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 46px;
+}
+.wrapped-root .slide .contact-side .links {
+  width: 100%;
+}
+.wrapped-root .slide .sticker {
+  font-size: 42px;
+  left: -120px;
+  top: 20px;
+}
+.wrapped-root .slide .tagline {
+  font-size: 36px;
+  margin-top: -10px;
+}
+.wrapped-root .slide .link .qr {
+  width: 120px;
+  height: 120px;
+}
+.wrapped-root .slide .link small {
+  font-size: 20px;
+}
+.wrapped-root .slide .link b {
+  font-size: 34px;
+}
+
+/* ---------- watermark (every card) ---------- */
+.wrapped-root .watermark {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  z-index: 7;
+  display: grid;
+  place-items: center;
+  height: 76px;
+  padding: 0 50px;
+  transform: translateX(-50%) rotate(-2deg);
+  filter: drop-shadow(4px 4px 0 var(--magenta));
+  pointer-events: none;
+}
+.wrapped-root .watermark-shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--cream);
+  overflow: visible;
+}
+.wrapped-root .watermark-text {
+  position: relative;
+  font-family: var(--text);
+  font-size: 35px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+/* ---------- promo card (always last) ---------- */
+.wrapped-root .card.promo {
+  --accent: var(--magenta);
+  --shade: var(--violet);
+  background: var(--lime);
+  color: var(--ink);
+}
+.wrapped-root .promo .topbar > span:first-child {
+  color: #fff;
+}
+.wrapped-root .promo-headline {
+  font-family: var(--display);
+  font-weight: var(--display-weight);
+  line-height: 0.9;
+  color: var(--ink);
+}
+.wrapped-root .promo-headline em {
+  font-style: normal;
+  color: var(--magenta);
+  text-shadow: 0.04em 0.04em 0 var(--ink);
+}
+.wrapped-root .promo-try {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.wrapped-root .promo-qr-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 34px;
+}
+.wrapped-root .promo-qr {
+  padding: 26px;
+  border: 8px solid #0c0b10;
+  border-radius: 40px;
+  background: #fff;
+  box-shadow: 18px 18px 0 var(--magenta);
+  transform: rotate(-3deg);
+}
+.wrapped-root .promo-qr .qr {
+  width: 100%;
+  height: auto;
+}
+.wrapped-root .promo-url {
+  padding: 0.3em 0.9em;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--lime);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.wrapped-root .promo-sticker {
+  position: absolute;
+  z-index: 1;
+  top: -34px;
+  right: -46px;
+  padding: 0.2em 0.6em;
+  border-radius: 999px;
+  background: var(--violet);
+  color: var(--cream);
+  font-family: var(--display);
+  font-weight: var(--display-weight);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  box-shadow: 6px 6px 0 var(--ink);
+  transform: rotate(8deg);
+}
+.wrapped-root .story .promo-content {
+  top: 250px;
+  gap: 44px;
+}
+.wrapped-root .story .promo-headline {
+  font-size: 176px;
+}
+.wrapped-root .story .promo-try {
+  font-size: 60px;
+}
+.wrapped-root .story .promo-qr-wrap {
+  align-self: center;
+  margin-top: 40px;
+}
+.wrapped-root .story .promo-qr {
+  width: 540px;
+}
+.wrapped-root .story .promo-url {
+  font-size: 50px;
+}
+.wrapped-root .story .promo-sticker {
+  font-size: 46px;
+}
+.wrapped-root .slide .promo-content {
+  top: 210px;
+  gap: 40px;
+}
+.wrapped-root .slide .promo-headline {
+  font-size: 190px;
+}
+.wrapped-root .slide .promo-try {
+  font-size: 64px;
+}
+.wrapped-root .slide .promo-side {
+  position: absolute;
+  right: 150px;
+  top: 200px;
+}
+.wrapped-root .slide .promo-qr {
+  width: 520px;
+}
+.wrapped-root .slide .promo-url {
+  font-size: 46px;
+}
+.wrapped-root .slide .promo-sticker {
+  font-size: 42px;
+}
+
+/* Alone and centred on the gallery's last row. */
+.wrapped-root .promo-slot {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 300px;
+  max-width: 100%;
+}
+.wrapped-root .is-slide .promo-slot {
+  width: 640px;
+}
+
+/* ---------- theme picker (left edge, vertically centred) ---------- */
+.wrapped-root .theme-picker {
+  position: fixed;
+  left: 16px;
+  top: 50%;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 999px;
+  background: rgb(var(--ink-rgb) / 0.82);
+  box-shadow:
+    0 0 0 2px rgb(var(--cream-rgb) / 0.14),
+    0 10px 30px rgb(0 0 0 / 0.28);
+  backdrop-filter: blur(8px);
+  transform: translateY(-50%);
+}
+.wrapped-root .theme-ball {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.18);
+  transition: transform 0.15s ease;
+}
+.wrapped-root .theme-ball:hover {
+  transform: scale(1.1);
+}
+.wrapped-root .theme-ball:focus-visible {
+  outline: 3px solid var(--magenta);
+  outline-offset: 3px;
+}
+.wrapped-root .theme-ball.is-active {
+  box-shadow:
+    0 0 0 3px rgb(var(--ink-rgb)),
+    0 0 0 6px var(--cream);
+}
+/* Each ball previews its own theme, whatever theme is active. */
+.wrapped-root .theme-ball.is-classic {
+  background:
+    radial-gradient(circle at 32% 30%, #c8f43a 0 26%, transparent 27%),
+    linear-gradient(135deg, #ff3d8b 0 50%, #7a5cff 50%);
+  background-color: #1a1a1f;
+}
+.wrapped-root .theme-ball.is-linkedin {
+  background:
+    radial-gradient(circle at 32% 30%, #fff 0 24%, transparent 25%),
+    linear-gradient(135deg, #0a66c2 0 55%, #004182 55%);
+}
+.wrapped-root .theme-ball.is-riso {
+  background:
+    radial-gradient(circle at 30% 32%, #ff48b0 0 34%, transparent 35%),
+    radial-gradient(circle at 68% 66%, #0078bf 0 34%, transparent 35%), #ffb511;
+}
+
+/* ---------- share / download ---------- */
+:is(.wrapped-root, .wrapped-portal) .wrapped-btn svg {
+  display: inline-block;
+  margin-right: 0.55em;
+  vertical-align: -0.12em;
+}
+.wrapped-root .export-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.wrapped-root .wrapped-header .export-buttons {
+  margin-top: 22px;
+}
+.wrapped-root .wrapped-btn.is-share {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: var(--ink);
+  box-shadow: 4px 4px 0 var(--magenta);
+}
+.wrapped-root .wrapped-btn.is-download {
+  background: var(--magenta);
+  border-color: var(--magenta);
+  color: var(--ink);
+  box-shadow: 4px 4px 0 var(--violet);
+}
+.wrapped-root .wrapped-btn:is(.is-share, .is-download):hover {
+  transform: translate(-1px, -1px);
+}
+.wrapped-root .wrapped-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  max-width: 1600px;
+  margin: 72px auto 0;
+  padding: 48px 24px;
+  border-radius: 32px;
+  background: rgb(var(--cream-rgb) / 0.06);
+  text-align: center;
+}
+.wrapped-root .wrapped-cta-title {
+  font-family: var(--display);
+  font-weight: var(--display-weight);
+  font-size: 56px;
+  line-height: 0.95;
+  color: var(--lime);
+  text-shadow: 0.04em 0.04em 0 var(--magenta);
+}
+.wrapped-root .export-buttons.is-large {
+  justify-content: center;
+  gap: 22px;
+}
+.wrapped-root .export-buttons.is-large .wrapped-btn {
+  font-size: 22px;
+  padding: 22px 48px;
+  border-width: 4px;
+  box-shadow: 7px 7px 0 var(--violet);
+}
+
+/* Full-size copies of the cards for export: laid out, never seen. */
+.wrapped-root .export-stage {
+  position: fixed;
+  top: 0;
+  left: -100000px;
+  pointer-events: none;
+}
+
+.wrapped-portal .export-consent {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: 22px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgb(var(--cream-rgb) / 0.08);
+  font-size: 14px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.wrapped-portal .export-consent input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  accent-color: var(--lime);
+  cursor: pointer;
+}
+.wrapped-portal .export-panel {
+  display: grid;
+  gap: 18px;
+  margin-top: 22px;
+}
+.wrapped-portal .export-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.wrapped-portal .export-step-label {
+  font-weight: 700;
+}
+.wrapped-portal .export-go,
+.wrapped-portal .share-app {
+  width: 100%;
+}
+.wrapped-portal .share-targets {
+  display: grid;
+  gap: 14px;
+}
+.wrapped-portal .share-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.wrapped-portal .share-target {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  padding: 12px 10px;
+}
+.wrapped-portal .share-target.is-linkedin-pdf {
+  grid-column: 1 / -1;
+  background: #0a66c2;
+  border-color: #0a66c2;
+  color: #fff;
+}
+.wrapped-portal .export-note {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.wrapped-portal .export-progress {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.wrapped-portal .export-progress progress {
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(var(--cream-rgb) / 0.14);
+  appearance: none;
+}
+.wrapped-portal .export-progress progress::-webkit-progress-bar {
+  background: transparent;
+}
+.wrapped-portal .export-progress progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--lime);
+}
+.wrapped-portal .export-progress progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--lime);
+}
+
+/* ---------- page footer ---------- */
+.wrapped-root .wrapped-footer {
+  display: grid;
+  gap: 6px;
+  max-width: 1600px;
+  margin: 56px auto 0;
+  padding-top: 24px;
+  border-top: 1px solid rgb(var(--cream-rgb) / 0.14);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: center;
+}
+.wrapped-root .wrapped-footer a {
+  color: var(--lime);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 640px) {
+  .wrapped-root .wrapped-cta-title {
+    font-size: 38px;
+  }
+  .wrapped-root .export-buttons.is-large .wrapped-btn {
+    font-size: 17px;
+    padding: 16px 30px;
+  }
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 640px) {
+  .wrapped-root .wrapped-title {
+    font-size: 52px;
+  }
+  .wrapped-root {
+    padding: 20px 14px 32px 52px;
+  }
+  .wrapped-root .theme-picker {
+    left: 6px;
+    gap: 8px;
+    padding: 5px;
+  }
+  .wrapped-root .theme-ball {
+    width: 28px;
+    height: 28px;
+  }
+  .wrapped-root .theme-ball.is-active {
+    box-shadow:
+      0 0 0 2px rgb(var(--ink-rgb)),
+      0 0 0 4px var(--cream);
+  }
+  .wrapped-root .wrapped-header {
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .wrapped-root .wrapped-subtitle {
+    font-size: 15px;
+  }
+  .wrapped-root .wrapped-header-actions {
+    width: 100%;
+    gap: 10px;
+  }
+  .wrapped-root .wrapped-header .wrapped-btn,
+  .wrapped-root .format-toggle button {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    padding: 9px 14px;
+  }
+  .wrapped-root .wrapped-header .export-buttons {
+    flex-wrap: nowrap;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .wrapped-root .wrapped-gallery {
+    gap: 28px;
+  }
+  .wrapped-root .wrapped-cta {
+    margin-top: 48px;
+    padding: 32px 16px;
+    border-radius: 24px;
+  }
+  .wrapped-root .export-buttons.is-large {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    max-width: 320px;
+    gap: 16px;
+  }
+  .wrapped-root .export-buttons.is-large .wrapped-btn {
+    box-shadow: 5px 5px 0 var(--violet);
+  }
+  .wrapped-root .wrapped-footer {
+    font-size: 13px;
+  }
+  .wrapped-portal .wrapped-dialog {
+    padding: 28px 20px 22px;
+  }
+  .wrapped-portal .share-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,47 @@
+/* Sidebar entry for the wrapped page: a normal sidebar item that glows and
+   shines in the wrapped page's colours. Lives with the feature so deleting
+   the folder removes it. */
+.wrapped-nav-item {
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow:
+    0 0 0 1px rgb(255 61 139 / 0.55),
+    0 0 10px rgb(255 61 139 / 0.35);
+  animation: wrapped-nav-glow 2.4s ease-in-out infinite;
+}
+/* The shine: a bright band sweeping across every few seconds. */
+.wrapped-nav-item::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 35%,
+    rgb(200 244 58 / 0.35) 50%,
+    transparent 65%
+  );
+  transform: translateX(-120%);
+  animation: wrapped-nav-shine 3.2s ease-in-out infinite;
+}
+@keyframes wrapped-nav-glow {
+  50% {
+    box-shadow:
+      0 0 0 1px rgb(200 244 58 / 0.8),
+      0 0 16px rgb(200 244 58 / 0.45),
+      0 0 26px rgb(255 61 139 / 0.3);
+  }
+}
+@keyframes wrapped-nav-shine {
+  60%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wrapped-nav-item,
+  .wrapped-nav-item::after {
+    animation: none;
+  }
+}

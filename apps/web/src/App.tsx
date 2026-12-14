@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { Routes, Route, Outlet } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { Helmet } from 'react-helmet-async';
 import Layout from 'layout/Layout';
@@ -13,6 +13,9 @@ import ogImage from 'assets/og-image.png';
 import { fetchCurrentUser } from 'store/authSlice';
 import { useAppDispatch } from 'store';
 
+// Seasonal feature: lazy-loaded so its fonts and styles stay out of the main bundle.
+const WrappedView = lazy(() => import('features/wrapped'));
+
 const App = () => {
   const dispatch = useAppDispatch();
 
@@ -21,7 +24,7 @@ const App = () => {
   }, [dispatch]);
 
   return (
-    <Layout>
+    <>
       <Helmet>
         <title>Career Covered | Create free cover letters in 2 seconds</title>
         <meta
@@ -64,17 +67,33 @@ const App = () => {
       </Helmet>
       <Toaster position="bottom-right" />
       <Routes>
-        <Route path="/faq" element={<FaqView />} />
-        <Route path="/support" element={<SupportView />} />
-        <Route path="/cover-letter/templates" element={<TemplatesView />} />
         <Route
-          path="/cover-letter/previous"
-          element={<PreviousCoverLettersView />}
+          path="/wrapped"
+          element={
+            <Suspense fallback={null}>
+              <WrappedView />
+            </Suspense>
+          }
         />
-        <Route path="/resume" element={<ResumeView />} />
-        <Route path="/" element={<HomeView />} />
+        <Route
+          element={
+            <Layout>
+              <Outlet />
+            </Layout>
+          }
+        >
+          <Route path="/faq" element={<FaqView />} />
+          <Route path="/support" element={<SupportView />} />
+          <Route path="/cover-letter/templates" element={<TemplatesView />} />
+          <Route
+            path="/cover-letter/previous"
+            element={<PreviousCoverLettersView />}
+          />
+          <Route path="/resume" element={<ResumeView />} />
+          <Route path="/" element={<HomeView />} />
+        </Route>
       </Routes>
-    </Layout>
+    </>
   );
 };
 

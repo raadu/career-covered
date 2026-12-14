@@ -1,4 +1,5 @@
 import { canonicalRedirectUrl } from "./canonicalHost";
+import { hashRouteRedirectUrl } from "./hashRoutePaths";
 
 export default {
   async fetch(
@@ -14,6 +15,10 @@ export default {
       env.CANONICAL_HOST,
     );
     if (canonicalUrl) return Response.redirect(canonicalUrl, 301);
+
+    // ─── Shareable plain paths → their hash route ───
+    const hashRouteUrl = hashRouteRedirectUrl(url, request.method);
+    if (hashRouteUrl) return Response.redirect(hashRouteUrl, 301);
 
     // ─── API / Auth requests → proxy to NestJS backend ───
     // (Includes /api/generate — the backend is the only place that calls
